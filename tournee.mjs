@@ -178,6 +178,7 @@ export function etatAjout(ajout,visites,equipe,jour=dateLocale().slice(0,10)){
   const identite=v=>ajout.cle.startsWith('N:')?'N:'+chiffres(v.nif):ajout.cle.startsWith('F:')?'F:'+(v.fiche_id||''):(v.cle||cleAjout({...v,id:undefined}));
   const fusion=new Map((ajout.visites||[]).map(v=>[v.id,v]));
   for(const v of locales)if(v.annule==='OUI'||identite(v)===ajout.cle)fusion.set(v.id,v);
-  const actives=visitesActives([...fusion.values()]);
+  // Seules comptent les visites faites depuis l'ajout : un contribuable rajouté repart « À visiter ».
+  const depuis=String(ajout.ajoute_le||''),actives=visitesActives([...fusion.values()]).filter(v=>String(v.date)>=depuis);
   const v=dernier(actives);return {cache:!!RESULTATS[v?.resultat]?.[1]||actives.some(v=>v.date.slice(0,10)===jour),etat:RESULTATS[v?.resultat]?.[1]?'TERMINE':'A_VISITER',dernier_resultat:v?.resultat||'',...(v?.gps==='IMPRECIS'?{gps:'IMPRECIS'}:{})};
 }
